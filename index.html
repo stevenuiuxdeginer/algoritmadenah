@@ -1,0 +1,796 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Petualangan Algoritma</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Nunito', sans-serif; }
+    
+    @keyframes bounce-gentle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 5px rgba(251, 191, 36, 0.5); }
+      50% { box-shadow: 0 0 20px rgba(251, 191, 36, 0.8); }
+    }
+    
+    @keyframes celebrate {
+      0% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.1) rotate(-5deg); }
+      50% { transform: scale(1.2) rotate(5deg); }
+      75% { transform: scale(1.1) rotate(-5deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    @keyframes slide-in-top {
+      from {
+        transform: translateY(-100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+    
+    @keyframes slide-out-top {
+      from {
+        transform: translateY(0);
+        opacity: 1;
+      }
+      to {
+        transform: translateY(-100%);
+        opacity: 0;
+      }
+    }
+    
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+      20%, 40%, 60%, 80% { transform: translateX(5px); }
+    }
+    
+    @keyframes pop-in {
+      0% {
+        transform: scale(0) rotate(-45deg);
+        opacity: 0;
+      }
+      100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+      }
+    }
+    
+    .animate-bounce-gentle { animation: bounce-gentle 1s ease-in-out infinite; }
+    .animate-pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+    .animate-celebrate { animation: celebrate 0.5s ease-in-out; }
+    .animate-float { animation: float 3s ease-in-out infinite; }
+    .animate-slide-in { animation: slide-in-top 0.5s ease-out; }
+    .animate-slide-out { animation: slide-out-top 0.5s ease-in; }
+    .animate-shake { animation: shake 0.5s ease-in-out; }
+    .animate-pop { animation: pop-in 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55); }
+    
+    .grid-cell {
+      transition: all 0.3s ease;
+    }
+    
+    .grid-cell:hover {
+      transform: scale(1.05);
+    }
+    
+    .direction-btn {
+      transition: all 0.2s ease;
+    }
+    
+    .direction-btn:hover {
+      transform: scale(1.1);
+    }
+    
+    .direction-btn:active {
+      transform: scale(0.95);
+    }
+    
+    .step-badge {
+      animation: bounce-gentle 0.5s ease-in-out;
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full bg-gradient-to-br from-sky-200 via-emerald-100 to-amber-100 overflow-auto">
+  <div id="app" class="w-full min-h-full flex flex-col">
+   <!-- Screen: Start -->
+   <div id="screen-start" class="flex-1 flex flex-col items-center justify-center p-4 text-center">
+    <div class="animate-float mb-6">
+     <div class="text-8xl">
+      🏠
+     </div>
+    </div>
+    <h1 id="main-title" class="text-4xl md:text-5xl font-extrabold text-emerald-700 mb-4 drop-shadow-lg">🗺️ Petualangan Algoritma 🗺️</h1>
+    <p id="main-instruction" class="text-lg md:text-xl text-emerald-600 mb-8 max-w-md">Bantu Budi berjalan dari rumah ke tempat tujuan dengan menyusun langkah-langkah perjalanan!</p>
+    <div class="flex flex-col gap-4">
+     <button onclick="startGame()" class="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-bold py-4 px-8 rounded-full text-xl shadow-lg direction-btn"> 🎮 Mulai Bermain </button>
+    </div>
+    <div class="mt-8 flex gap-4 text-4xl">
+     <span class="animate-bounce-gentle" style="animation-delay: 0s;">⬆️</span> <span class="animate-bounce-gentle" style="animation-delay: 0.2s;">➡️</span> <span class="animate-bounce-gentle" style="animation-delay: 0.4s;">⬇️</span> <span class="animate-bounce-gentle" style="animation-delay: 0.6s;">⬅️</span>
+    </div>
+   </div><!-- Screen: Game -->
+   <div id="screen-game" class="flex-1 flex flex-col p-3 hidden">
+    <!-- Header -->
+    <div class="bg-white/80 backdrop-blur rounded-2xl p-3 mb-3 shadow-lg">
+     <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+       <span class="text-2xl">🎯</span> <span class="font-bold text-emerald-700">Level <span id="level-num">1</span></span>
+      </div>
+      <div id="mission-text" class="text-sm md:text-base font-semibold text-amber-700 bg-amber-100 px-3 py-1 rounded-full">
+       Rumah → Rumah Sahabat
+      </div>
+      <div class="flex items-center gap-2">
+       <span class="text-2xl">⭐</span> <span class="font-bold text-purple-700" id="score-display">0</span>
+      </div>
+     </div>
+    </div><!-- Main Game Area -->
+    <div class="flex-1 flex flex-col lg:flex-row gap-3">
+     <!-- Grid Map -->
+     <div class="flex-1 bg-white/90 backdrop-blur rounded-2xl p-3 shadow-lg">
+      <div id="grid-container" class="w-full aspect-square max-w-2xl mx-auto grid grid-cols-10 gap-0.5 bg-emerald-200 p-2 rounded-xl">
+       <!-- Grid cells will be generated here -->
+      </div>
+      <div class="mt-3 flex flex-wrap justify-center gap-2 text-xs md:text-sm">
+       <span class="bg-blue-100 px-2 py-1 rounded-full">🏠 Rumah</span> <span class="bg-orange-100 px-2 py-1 rounded-full">👴👵 Kakek Nenek</span> <span class="bg-purple-100 px-2 py-1 rounded-full">👨‍👩‍👧 Paman Tante</span> <span class="bg-pink-100 px-2 py-1 rounded-full">👫 Sahabat</span> <span class="bg-yellow-100 px-2 py-1 rounded-full">⛪ Gereja</span>
+      </div>
+     </div><!-- Controls Panel -->
+     <div class="lg:w-72 flex flex-col gap-3">
+      <!-- Direction Buttons -->
+      <div class="bg-white/90 backdrop-blur rounded-2xl p-4 shadow-lg">
+       <h3 class="text-center font-bold text-emerald-700 mb-3">🎮 Tombol Arah</h3>
+       <div class="grid grid-cols-3 gap-2 max-w-48 mx-auto">
+        <div></div><button onclick="addStep('up')" class="direction-btn bg-gradient-to-b from-sky-400 to-sky-500 hover:from-sky-500 hover:to-sky-600 text-white font-bold py-3 px-4 rounded-xl text-2xl shadow-md"> ⬆️ </button>
+        <div></div><button onclick="addStep('left')" class="direction-btn bg-gradient-to-b from-emerald-400 to-emerald-500 hover:from-emerald-500 hover:to-emerald-600 text-white font-bold py-3 px-4 rounded-xl text-2xl shadow-md"> ⬅️ </button> <button onclick="runAlgorithm()" class="direction-btn bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-white font-bold py-3 px-4 rounded-xl text-lg shadow-md"> ▶️ </button> <button onclick="addStep('right')" class="direction-btn bg-gradient-to-b from-purple-400 to-purple-500 hover:from-purple-500 hover:to-purple-600 text-white font-bold py-3 px-4 rounded-xl text-2xl shadow-md"> ➡️ </button>
+        <div></div><button onclick="addStep('down')" class="direction-btn bg-gradient-to-b from-pink-400 to-pink-500 hover:from-pink-500 hover:to-pink-600 text-white font-bold py-3 px-4 rounded-xl text-2xl shadow-md"> ⬇️ </button>
+        <div></div>
+       </div>
+      </div><!-- Algorithm Steps -->
+      <div class="bg-white/90 backdrop-blur rounded-2xl p-4 shadow-lg flex-1">
+       <div class="flex justify-between items-center mb-3">
+        <h3 class="font-bold text-emerald-700">📝 Langkah-langkahmu</h3><button onclick="clearSteps()" class="bg-red-100 hover:bg-red-200 text-red-600 font-bold py-1 px-3 rounded-full text-sm direction-btn"> 🗑️ Hapus </button>
+       </div>
+       <div id="steps-container" class="flex flex-wrap gap-2 min-h-16 bg-emerald-50 rounded-xl p-2">
+        <span class="text-gray-400 text-sm" id="empty-steps">Belum ada langkah...</span>
+       </div>
+       <div class="mt-2 text-center text-sm text-gray-500">
+        Jumlah langkah: <span id="step-count" class="font-bold text-emerald-600">0</span>
+       </div>
+      </div><!-- Action Buttons -->
+      <div class="flex gap-2">
+       <button onclick="resetLevel()" class="flex-1 bg-gradient-to-r from-orange-400 to-red-400 hover:from-orange-500 hover:to-red-500 text-white font-bold py-3 px-4 rounded-xl shadow-md direction-btn"> 🔄 Ulang </button> <button onclick="showHint()" class="flex-1 bg-gradient-to-r from-blue-400 to-indigo-400 hover:from-blue-500 hover:to-indigo-500 text-white font-bold py-3 px-4 rounded-xl shadow-md direction-btn"> 💡 Petunjuk </button>
+      </div>
+     </div>
+    </div><!-- Message Display -->
+    <div id="message-box" class="hidden mt-3 bg-white/90 backdrop-blur rounded-2xl p-4 shadow-lg text-center">
+     <p id="message-text" class="text-lg font-bold"></p><button id="message-btn" onclick="handleMessageAction()" class="mt-3 bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold py-2 px-6 rounded-full direction-btn hidden"> Lanjut </button>
+    </div><!-- Toast Notifications -->
+    <div id="toast-container" class="fixed top-4 left-4 right-4 z-50 flex flex-col gap-2 pointer-events-none">
+    </div>
+   </div><!-- Screen: Reflection -->
+   <div id="screen-reflection" class="flex-1 flex flex-col items-center justify-center p-4 hidden">
+    <div class="bg-white/90 backdrop-blur rounded-3xl p-6 shadow-xl max-w-lg w-full">
+     <h2 class="text-2xl font-bold text-emerald-700 text-center mb-4">🤔 Refleksi Perjalanan</h2>
+     <p class="text-center text-gray-600 mb-6">Bagaimana menurutmu tentang perjalanan tadi?</p>
+     <div class="space-y-3" id="reflection-questions">
+      <div class="bg-emerald-50 rounded-xl p-4">
+       <p class="font-semibold text-emerald-700 mb-3">1. Apakah langkah-langkahmu sudah teratur?</p>
+       <div class="flex gap-2 flex-wrap">
+        <button onclick="selectReflection(0, 3)" class="reflection-btn flex-1 min-w-24 bg-white border-2 border-emerald-300 hover:bg-emerald-100 py-2 px-4 rounded-lg text-sm font-semibold" data-q="0">😊 Sangat Teratur</button> <button onclick="selectReflection(0, 2)" class="reflection-btn flex-1 min-w-24 bg-white border-2 border-amber-300 hover:bg-amber-100 py-2 px-4 rounded-lg text-sm font-semibold" data-q="0">🙂 Cukup Teratur</button> <button onclick="selectReflection(0, 1)" class="reflection-btn flex-1 min-w-24 bg-white border-2 border-red-300 hover:bg-red-100 py-2 px-4 rounded-lg text-sm font-semibold" data-q="0">😅 Perlu Belajar Lagi</button>
+       </div>
+      </div>
+      <div class="bg-purple-50 rounded-xl p-4">
+       <p class="font-semibold text-purple-700 mb-3">2. Apakah kamu paham cara menyusun langkah?</p>
+       <div class="flex gap-2 flex-wrap">
+        <button onclick="selectReflection(1, 3)" class="reflection-btn flex-1 min-w-24 bg-white border-2 border-purple-300 hover:bg-purple-100 py-2 px-4 rounded-lg text-sm font-semibold" data-q="1">😊 Sangat Paham</button> <button onclick="selectReflection(1, 2)" class="reflection-btn flex-1 min-w-24 bg-white border-2 border-amber-300 hover:bg-amber-100 py-2 px-4 rounded-lg text-sm font-semibold" data-q="1">🙂 Cukup Paham</button> <button onclick="selectReflection(1, 1)" class="reflection-btn flex-1 min-w-24 bg-white border-2 border-red-300 hover:bg-red-100 py-2 px-4 rounded-lg text-sm font-semibold" data-q="1">😅 Belum Paham</button>
+       </div>
+      </div>
+     </div><button onclick="showResults()" id="finish-reflection-btn" class="w-full mt-6 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-bold py-3 px-6 rounded-full text-lg shadow-lg direction-btn disabled:opacity-50 disabled:cursor-not-allowed" disabled> 📊 Lihat Hasil Penilaian </button>
+    </div>
+   </div><!-- Screen: Results -->
+   <div id="screen-results" class="flex-1 flex flex-col items-center justify-center p-4 hidden">
+    <div class="bg-white/90 backdrop-blur rounded-3xl p-6 shadow-xl max-w-2xl w-full overflow-auto max-h-full">
+     <div class="text-center mb-6">
+      <div id="result-emoji" class="text-7xl mb-4 animate-celebrate">
+       🏆
+      </div>
+      <h2 id="result-title" class="text-3xl font-extrabold text-emerald-700">Sangat Kompeten!</h2>
+      <p id="result-score" class="text-5xl font-bold text-amber-500 mt-2">95</p>
+      <p class="text-gray-500">Skor Total</p>
+     </div><!-- Rubric Results -->
+     <div class="space-y-3 mb-6">
+      <h3 class="font-bold text-lg text-emerald-700 text-center">📋 Hasil Penilaian Rubrik</h3>
+      <div class="bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl p-4">
+       <div class="flex justify-between items-center">
+        <span class="font-semibold text-blue-700">🎯 Ketepatan Jalur</span> <span id="rubric-path" class="font-bold text-blue-600 bg-white px-3 py-1 rounded-full">25/25</span>
+       </div>
+       <div class="mt-2 h-2 bg-blue-200 rounded-full overflow-hidden">
+        <div id="bar-path" class="h-full bg-blue-500 rounded-full transition-all duration-500" style="width: 100%"></div>
+       </div>
+      </div>
+      <div class="bg-gradient-to-r from-purple-50 to-purple-100 rounded-xl p-4">
+       <div class="flex justify-between items-center">
+        <span class="font-semibold text-purple-700">📝 Urutan Algoritma</span> <span id="rubric-algo" class="font-bold text-purple-600 bg-white px-3 py-1 rounded-full">25/25</span>
+       </div>
+       <div class="mt-2 h-2 bg-purple-200 rounded-full overflow-hidden">
+        <div id="bar-algo" class="h-full bg-purple-500 rounded-full transition-all duration-500" style="width: 100%"></div>
+       </div>
+      </div>
+      <div class="bg-gradient-to-r from-emerald-50 to-emerald-100 rounded-xl p-4">
+       <div class="flex justify-between items-center">
+        <span class="font-semibold text-emerald-700">💭 Pemahaman Strategi</span> <span id="rubric-strategy" class="font-bold text-emerald-600 bg-white px-3 py-1 rounded-full">25/25</span>
+       </div>
+       <div class="mt-2 h-2 bg-emerald-200 rounded-full overflow-hidden">
+        <div id="bar-strategy" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 100%"></div>
+       </div>
+      </div>
+      <div id="rubric-teamwork-container" class="bg-gradient-to-r from-pink-50 to-pink-100 rounded-xl p-4 hidden">
+       <div class="flex justify-between items-center">
+        <span class="font-semibold text-pink-700">👫 Kerja Sama</span> <span id="rubric-teamwork" class="font-bold text-pink-600 bg-white px-3 py-1 rounded-full">25/25</span>
+       </div>
+       <div class="mt-2 h-2 bg-pink-200 rounded-full overflow-hidden">
+        <div id="bar-teamwork" class="h-full bg-pink-500 rounded-full transition-all duration-500" style="width: 100%"></div>
+       </div>
+      </div>
+     </div><!-- Category Badge -->
+     <div id="category-badge" class="text-center mb-6">
+      <span class="inline-block bg-gradient-to-r from-amber-400 to-yellow-400 text-white font-bold py-2 px-6 rounded-full text-lg shadow-lg"> ⭐ Sangat Kompeten (90-100) </span>
+     </div><!-- Reflection Message -->
+     <div class="bg-gradient-to-r from-amber-50 to-orange-50 rounded-xl p-4 mb-6">
+      <h4 class="font-bold text-amber-700 mb-2">💡 Pesan Refleksi</h4>
+      <p id="reflection-message" class="text-amber-800">Hebat sekali! Kamu sudah belajar bahwa menyusun langkah secara teratur membantu kita mencapai tujuan dengan lebih baik. Terus berlatih berpikir terstruktur ya!</p>
+     </div><!-- Action Buttons -->
+     <div class="flex gap-3 flex-wrap justify-center">
+      <button onclick="restartGame()" class="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-bold py-3 px-6 rounded-full shadow-lg direction-btn"> 🔄 Main Lagi </button> <button onclick="goToStart()" class="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-bold py-3 px-6 rounded-full shadow-lg direction-btn"> 🏠 Kembali ke Awal </button>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    // Default configuration
+    const defaultConfig = {
+      game_title: "🗺️ Petualangan Algoritma 🗺️",
+      instruction_text: "Bantu Budi berjalan dari rumah ke tempat tujuan dengan menyusun langkah-langkah perjalanan!",
+      primary_color: "#059669",
+      secondary_color: "#ffffff",
+      text_color: "#065f46",
+      accent_color: "#f59e0b",
+      button_color: "#8b5cf6"
+    };
+
+    // Game state
+    let gameState = {
+      isTeamMode: false,
+      currentLevel: 0,
+      playerPos: { x: 0, y: 4 },
+      steps: [],
+      totalScore: 0,
+      levelScores: [],
+      attempts: [],
+      reflectionAnswers: [-1, -1, -1],
+      isRunning: false
+    };
+
+    // Level configurations
+    const levels = [
+      {
+        name: "Rumah → Rumah Sahabat",
+        start: { x: 0, y: 9 },
+        end: { x: 9, y: 6 },
+        endType: "friend",
+        optimalSteps: 12
+      },
+      {
+        name: "Rumah → Rumah Kakek Nenek",
+        start: { x: 0, y: 9 },
+        end: { x: 2, y: 0 },
+        endType: "grandparents",
+        optimalSteps: 14
+      },
+      {
+        name: "Rumah → Gereja",
+        start: { x: 0, y: 9 },
+        end: { x: 9, y: 0 },
+        endType: "church",
+        optimalSteps: 16
+      }
+    ];
+
+    // Grid map with locations (10x10)
+    const gridMap = [
+      ['empty', 'empty', 'grandparents', 'empty', 'tree', 'empty', 'empty', 'tree', 'empty', 'church'],
+      ['empty', 'tree', 'empty', 'tree', 'empty', 'empty', 'tree', 'empty', 'empty', 'empty'],
+      ['empty', 'empty', 'uncle', 'empty', 'tree', 'empty', 'empty', 'empty', 'empty', 'tree'],
+      ['tree', 'empty', 'empty', 'empty', 'empty', 'tree', 'empty', 'tree', 'empty', 'empty'],
+      ['empty', 'tree', 'empty', 'tree', 'empty', 'empty', 'empty', 'empty', 'tree', 'empty'],
+      ['empty', 'empty', 'empty', 'empty', 'tree', 'empty', 'tree', 'empty', 'empty', 'empty'],
+      ['tree', 'empty', 'tree', 'empty', 'empty', 'empty', 'empty', 'tree', 'empty', 'friend'],
+      ['empty', 'empty', 'empty', 'tree', 'empty', 'tree', 'empty', 'empty', 'tree', 'empty'],
+      ['empty', 'tree', 'empty', 'empty', 'empty', 'empty', 'tree', 'empty', 'empty', 'empty'],
+      ['home', 'empty', 'tree', 'empty', 'empty', 'tree', 'empty', 'empty', 'tree', 'empty']
+    ];
+
+    const locationEmojis = {
+      'empty': '',
+      'home': '🏠',
+      'grandparents': '👴👵',
+      'uncle': '👨‍👩‍👧',
+      'friend': '👫',
+      'church': '⛪',
+      'tree': '🌳',
+      'player': '🧒'
+    };
+
+    const locationColors = {
+      'empty': 'bg-green-100',
+      'home': 'bg-blue-200',
+      'grandparents': 'bg-orange-200',
+      'uncle': 'bg-purple-200',
+      'friend': 'bg-pink-200',
+      'church': 'bg-yellow-200',
+      'tree': 'bg-green-300'
+    };
+
+    const directionEmojis = {
+      'up': '⬆️',
+      'down': '⬇️',
+      'left': '⬅️',
+      'right': '➡️'
+    };
+
+    // Initialize Element SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (config) => {
+          document.getElementById('main-title').textContent = config.game_title || defaultConfig.game_title;
+          document.getElementById('main-instruction').textContent = config.instruction_text || defaultConfig.instruction_text;
+        },
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.primary_color || defaultConfig.primary_color,
+              set: (value) => window.elementSdk.setConfig({ primary_color: value })
+            },
+            {
+              get: () => config.secondary_color || defaultConfig.secondary_color,
+              set: (value) => window.elementSdk.setConfig({ secondary_color: value })
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => window.elementSdk.setConfig({ text_color: value })
+            },
+            {
+              get: () => config.accent_color || defaultConfig.accent_color,
+              set: (value) => window.elementSdk.setConfig({ accent_color: value })
+            },
+            {
+              get: () => config.button_color || defaultConfig.button_color,
+              set: (value) => window.elementSdk.setConfig({ button_color: value })
+            }
+          ],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["game_title", config.game_title || defaultConfig.game_title],
+          ["instruction_text", config.instruction_text || defaultConfig.instruction_text]
+        ])
+      });
+    }
+
+    // Screen management
+    function showScreen(screenId) {
+      ['screen-start', 'screen-game', 'screen-reflection', 'screen-results'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(screenId).classList.remove('hidden');
+    }
+
+    // Start game
+    function startGame() {
+      gameState = {
+        isTeamMode: false,
+        currentLevel: 0,
+        playerPos: { ...levels[0].start },
+        steps: [],
+        totalScore: 0,
+        levelScores: [],
+        attempts: [0, 0, 0],
+        reflectionAnswers: [-1, -1],
+        isRunning: false
+      };
+      
+      showScreen('screen-game');
+      loadLevel(0);
+    }
+
+    // Load level
+    function loadLevel(levelIndex) {
+      gameState.currentLevel = levelIndex;
+      gameState.playerPos = { ...levels[levelIndex].start };
+      gameState.steps = [];
+      
+      document.getElementById('level-num').textContent = levelIndex + 1;
+      document.getElementById('mission-text').textContent = levels[levelIndex].name;
+      document.getElementById('score-display').textContent = gameState.totalScore;
+      
+      renderGrid();
+      updateStepsDisplay();
+      hideMessage();
+    }
+
+    // Render grid
+    function renderGrid() {
+      const container = document.getElementById('grid-container');
+      container.innerHTML = '';
+      
+      for (let y = 0; y < 10; y++) {
+        for (let x = 0; x < 10; x++) {
+          const cell = document.createElement('div');
+          const locationType = gridMap[y][x];
+          const isPlayer = gameState.playerPos.x === x && gameState.playerPos.y === y;
+          const isTarget = levels[gameState.currentLevel].end.x === x && levels[gameState.currentLevel].end.y === y;
+          
+          cell.className = `grid-cell aspect-square rounded-lg flex items-center justify-center text-lg md:text-xl ${locationColors[locationType]} ${isTarget ? 'animate-pulse-glow ring-2 ring-amber-400' : ''}`;
+          
+          if (isPlayer) {
+            cell.innerHTML = `<span class="animate-bounce-gentle">${locationEmojis['player']}</span>`;
+            cell.classList.add('bg-blue-300');
+          } else {
+            cell.textContent = locationEmojis[locationType];
+          }
+          
+          container.appendChild(cell);
+        }
+      }
+    }
+
+    // Add step
+    function addStep(direction) {
+      if (gameState.isRunning) return;
+      if (gameState.steps.length >= 20) {
+        showToast('⚠️ Maksimal 20 langkah!', 'warning');
+        return;
+      }
+      
+      gameState.steps.push(direction);
+      updateStepsDisplay();
+    }
+
+    // Update steps display
+    function updateStepsDisplay() {
+      const container = document.getElementById('steps-container');
+      const countDisplay = document.getElementById('step-count');
+      
+      if (gameState.steps.length === 0) {
+        container.innerHTML = '<span class="text-gray-400 text-sm" id="empty-steps">Belum ada langkah...</span>';
+      } else {
+        container.innerHTML = gameState.steps.map((step, index) => 
+          `<span class="step-badge bg-white border-2 border-emerald-300 rounded-lg px-2 py-1 text-lg cursor-pointer hover:bg-red-100" onclick="removeStep(${index})" title="Klik untuk hapus">${index + 1}. ${directionEmojis[step]}</span>`
+        ).join('');
+      }
+      
+      countDisplay.textContent = gameState.steps.length;
+    }
+
+    // Remove step
+    function removeStep(index) {
+      if (gameState.isRunning) return;
+      gameState.steps.splice(index, 1);
+      updateStepsDisplay();
+    }
+
+    // Clear steps
+    function clearSteps() {
+      if (gameState.isRunning) return;
+      gameState.steps = [];
+      updateStepsDisplay();
+    }
+
+    // Show toast notification
+    function showToast(message, type = 'info', duration = 3000) {
+      const container = document.getElementById('toast-container');
+      
+      const toast = document.createElement('div');
+      let bgColor, icon;
+      
+      if (type === 'success') {
+        bgColor = 'bg-gradient-to-r from-emerald-500 to-teal-500';
+        icon = '✅';
+      } else if (type === 'error') {
+        bgColor = 'bg-gradient-to-r from-red-500 to-orange-500';
+        icon = '❌';
+      } else if (type === 'warning') {
+        bgColor = 'bg-gradient-to-r from-amber-500 to-yellow-500';
+        icon = '⚠️';
+      } else {
+        bgColor = 'bg-gradient-to-r from-blue-500 to-indigo-500';
+        icon = 'ℹ️';
+      }
+      
+      toast.className = `animate-slide-in ${bgColor} text-white font-bold py-3 px-4 rounded-xl shadow-lg pointer-events-auto max-w-sm`;
+      toast.innerHTML = `<span class="inline-block mr-2">${icon}</span>${message}`;
+      
+      container.appendChild(toast);
+      
+      setTimeout(() => {
+        toast.classList.remove('animate-slide-in');
+        toast.classList.add('animate-slide-out');
+        setTimeout(() => toast.remove(), 500);
+      }, duration);
+    }
+
+    // Run algorithm
+    async function runAlgorithm() {
+      if (gameState.isRunning || gameState.steps.length === 0) {
+        if (gameState.steps.length === 0) {
+          showToast('❌ Tambahkan langkah dulu ya!', 'error', 2000);
+        }
+        return;
+      }
+      
+      gameState.isRunning = true;
+      gameState.attempts[gameState.currentLevel]++;
+      gameState.playerPos = { ...levels[gameState.currentLevel].start };
+      renderGrid();
+      
+      const target = levels[gameState.currentLevel].end;
+      let success = true;
+      let hitObstacle = false;
+      
+      for (let i = 0; i < gameState.steps.length; i++) {
+        const step = gameState.steps[i];
+        const newPos = { ...gameState.playerPos };
+        
+        switch (step) {
+          case 'up': newPos.y--; break;
+          case 'down': newPos.y++; break;
+          case 'left': newPos.x--; break;
+          case 'right': newPos.x++; break;
+        }
+        
+        // Check boundaries (full 10x10 grid)
+        if (newPos.x < 0 || newPos.x > 9 || newPos.y < 0 || newPos.y > 9) {
+          success = false;
+          showToast('🚫 Ups! Budi keluar dari peta!', 'error', 2500);
+          renderGrid();
+          break;
+        }
+        
+        // Check obstacles
+        if (gridMap[newPos.y][newPos.x] === 'tree') {
+          success = false;
+          hitObstacle = true;
+          showToast('🌳 Ups! Budi menabrak pohon!', 'error', 2500);
+          renderGrid();
+          break;
+        }
+        
+        gameState.playerPos = newPos;
+        renderGrid();
+        await sleep(400);
+      }
+      
+      if (success) {
+        if (gameState.playerPos.x === target.x && gameState.playerPos.y === target.y) {
+          // Calculate score for this level
+          const optimal = levels[gameState.currentLevel].optimalSteps;
+          const used = gameState.steps.length;
+          const attempts = gameState.attempts[gameState.currentLevel];
+          
+          let levelScore = 100;
+          // Deduct for extra steps
+          if (used > optimal) {
+            levelScore -= (used - optimal) * 5;
+          }
+          // Deduct for multiple attempts
+          if (attempts > 1) {
+            levelScore -= (attempts - 1) * 10;
+          }
+          levelScore = Math.max(levelScore, 50);
+          
+          gameState.levelScores[gameState.currentLevel] = levelScore;
+          gameState.totalScore = Math.round(gameState.levelScores.reduce((a, b) => a + b, 0) / (gameState.currentLevel + 1));
+          
+          document.getElementById('score-display').textContent = gameState.totalScore;
+          
+          // Show success toast immediately
+          showToast('🎉 Hore! Budi sampai di tujuan!', 'success', 2500);
+          
+          // Then show message after short delay
+          setTimeout(() => {
+            showMessage(`🎉 Hore! Budi sampai di tujuan!\nSkor level: ${levelScore}`, 'success', true);
+          }, 300);
+        } else {
+          showToast('😕 Budi belum sampai ke tujuan. Coba lagi!', 'warning', 2500);
+        }
+      }
+      
+      gameState.isRunning = false;
+    }
+
+    // Sleep function
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    // Show message
+    function showMessage(text, type, showButton = false) {
+      const box = document.getElementById('message-box');
+      const textEl = document.getElementById('message-text');
+      const btn = document.getElementById('message-btn');
+      
+      textEl.textContent = text;
+      textEl.className = `text-lg font-bold whitespace-pre-line ${
+        type === 'success' ? 'text-emerald-600' : 
+        type === 'warning' ? 'text-amber-600' : 'text-red-500'
+      }`;
+      
+      if (showButton) {
+        btn.classList.remove('hidden');
+        if (gameState.currentLevel < levels.length - 1) {
+          btn.textContent = '➡️ Level Berikutnya';
+        } else {
+          btn.textContent = '📝 Lihat Hasil';
+        }
+      } else {
+        btn.classList.add('hidden');
+      }
+      
+      box.classList.remove('hidden');
+    }
+
+    // Hide message
+    function hideMessage() {
+      document.getElementById('message-box').classList.add('hidden');
+    }
+
+    // Handle message action
+    function handleMessageAction() {
+      if (gameState.currentLevel < levels.length - 1) {
+        loadLevel(gameState.currentLevel + 1);
+      } else {
+        showScreen('screen-reflection');
+      }
+    }
+
+    // Reset level
+    function resetLevel() {
+      if (gameState.isRunning) return;
+      loadLevel(gameState.currentLevel);
+    }
+
+    // Show hint
+    function showHint() {
+      const level = levels[gameState.currentLevel];
+      const dx = level.end.x - level.start.x;
+      const dy = level.end.y - level.start.y;
+      
+      let hint = '💡 Petunjuk: Budi perlu bergerak ';
+      if (dy < 0) hint += `${Math.abs(dy)} langkah ke atas `;
+      if (dy > 0) hint += `${dy} langkah ke bawah `;
+      if (dx > 0) hint += `dan ${dx} langkah ke kanan`;
+      if (dx < 0) hint += `dan ${Math.abs(dx)} langkah ke kiri`;
+      hint += '. Hindari pohon 🌳!';
+      
+      showToast(hint, 'info', 4000);
+    }
+
+    // Select reflection answer
+    function selectReflection(question, value) {
+      gameState.reflectionAnswers[question] = value;
+      
+      // Update button styles
+      document.querySelectorAll(`.reflection-btn[data-q="${question}"]`).forEach(btn => {
+        btn.classList.remove('ring-4', 'ring-emerald-400', 'bg-emerald-100');
+      });
+      
+      event.target.classList.add('ring-4', 'ring-emerald-400', 'bg-emerald-100');
+      
+      // Check if all 2 questions are answered
+      const answeredCount = gameState.reflectionAnswers.filter(a => a > 0).length;
+      
+      document.getElementById('finish-reflection-btn').disabled = answeredCount < 2;
+    }
+
+    // Show results
+    function showResults() {
+      // Calculate final scores
+      const pathScore = Math.round(gameState.levelScores.reduce((a, b) => a + b, 0) / levels.length * 0.25);
+      const algoScore = Math.round((100 - gameState.attempts.reduce((a, b) => a + b, 0) * 5) * 0.25);
+      const strategyScore = Math.round(((gameState.reflectionAnswers[0] + gameState.reflectionAnswers[1]) / 6) * 50);
+      
+      const totalScore = pathScore + algoScore + strategyScore;
+      
+      // Update UI
+      document.getElementById('result-score').textContent = totalScore;
+      
+      // Update rubric displays
+      const maxPath = 25;
+      const maxAlgo = 25;
+      const maxStrategy = 50;
+      
+      document.getElementById('rubric-path').textContent = `${Math.round(pathScore)}/${maxPath}`;
+      document.getElementById('rubric-algo').textContent = `${Math.max(0, algoScore)}/${maxAlgo}`;
+      document.getElementById('rubric-strategy').textContent = `${strategyScore}/${maxStrategy}`;
+      
+      document.getElementById('bar-path').style.width = `${(pathScore / maxPath) * 100}%`;
+      document.getElementById('bar-algo').style.width = `${Math.max(0, (algoScore / maxAlgo) * 100)}%`;
+      document.getElementById('bar-strategy').style.width = `${(strategyScore / maxStrategy) * 100}%`;
+      
+      document.getElementById('rubric-teamwork-container').classList.add('hidden');
+      
+      // Determine category
+      let category, emoji, message, badgeColor;
+      if (totalScore >= 90) {
+        category = 'Sangat Kompeten (90-100)';
+        emoji = '🏆';
+        badgeColor = 'from-amber-400 to-yellow-400';
+        message = 'Luar biasa! Kamu sudah sangat mahir menyusun langkah-langkah algoritma. Terus kembangkan kemampuan berpikir terstrukturmu!';
+      } else if (totalScore >= 80) {
+        category = 'Kompeten (80-89)';
+        emoji = '🌟';
+        badgeColor = 'from-emerald-400 to-teal-400';
+        message = 'Bagus sekali! Kamu sudah mampu menyusun langkah dengan baik. Sedikit latihan lagi akan membuatmu semakin hebat!';
+      } else if (totalScore >= 70) {
+        category = 'Berkembang Sangat Baik (70-79)';
+        emoji = '⭐';
+        badgeColor = 'from-blue-400 to-indigo-400';
+        message = 'Kamu berkembang dengan sangat baik! Terus berlatih menyusun langkah-langkah secara teratur ya!';
+      } else if (totalScore >= 60) {
+        category = 'Berkembang Dengan Baik (60-69)';
+        emoji = '🌱';
+        badgeColor = 'from-purple-400 to-pink-400';
+        message = 'Kamu sudah berusaha dengan baik! Jangan menyerah, terus berlatih dan pasti bisa lebih baik lagi!';
+      } else {
+        category = 'Perlu Bimbingan (50-59)';
+        emoji = '💪';
+        badgeColor = 'from-orange-400 to-red-400';
+        message = 'Tidak apa-apa, belajar butuh proses! Minta bantuan guru atau teman untuk berlatih bersama ya!';
+      }
+      
+      document.getElementById('result-emoji').textContent = emoji;
+      document.getElementById('result-title').textContent = category.split('(')[0].trim();
+      document.getElementById('category-badge').innerHTML = `
+        <span class="inline-block bg-gradient-to-r ${badgeColor} text-white font-bold py-2 px-6 rounded-full text-lg shadow-lg">
+          ${emoji} ${category}
+        </span>
+      `;
+      document.getElementById('reflection-message').textContent = message;
+      
+      showScreen('screen-results');
+    }
+
+    // Restart game
+    function restartGame() {
+      startGame();
+    }
+
+    // Go to start
+    function goToStart() {
+      showScreen('screen-start');
+    }
+
+    // Initialize on load
+    showScreen('screen-start');
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9da003d3b76b91a2',t:'MTc3MzEyMTU0NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
